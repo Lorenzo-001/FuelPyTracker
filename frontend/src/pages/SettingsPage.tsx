@@ -1,4 +1,4 @@
-import { Settings, Shield, Tag, User, AlertCircle, RefreshCw, Car } from "lucide-react"
+import { Settings, Shield, Tag, User, AlertCircle, RefreshCw, Car, Lock } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -31,6 +31,15 @@ export default function SettingsPage() {
           Configura i parametri di sicurezza per il carburante, personalizza le categorie di officina e promemoria, e gestisci la tua sessione.
         </p>
       </div>
+
+      {isDemo && (
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 text-xs text-amber-300">
+          <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+          <span>
+            <strong>Modalità Demo:</strong> Modifiche disabilitate per sicurezza. Tutte le configurazioni sono consultabili in sola lettura.
+          </span>
+        </div>
+      )}
 
       {/* Stato Caricamento */}
       {isLoading ? (

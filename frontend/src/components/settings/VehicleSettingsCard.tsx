@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { AppSettingsResponse } from "@/types/settings"
 import { useUpdateSettings } from "@/hooks/useSettings"
-import { showDemoReadOnlyNotice } from "@/lib/demo"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import { POPULAR_FUEL_TYPES } from "@/data/vehicles"
 import { VehicleSelector } from "./VehicleSelector"
 import { toast } from "sonner"
@@ -38,6 +38,7 @@ interface VehicleSettingsCardProps {
 
 export function VehicleSettingsCard({ settings }: VehicleSettingsCardProps) {
   const updateMutation = useUpdateSettings()
+  const isDemo = isWritesDisabled()
   const fuelInputRef = useRef<HTMLInputElement | null>(null)
 
   const {
@@ -242,7 +243,8 @@ export function VehicleSettingsCard({ settings }: VehicleSettingsCardProps) {
             type="submit"
             variant="emerald"
             size="sm"
-            disabled={!isDirty || isSubmitting || updateMutation.isPending}
+            disabled={isDemo || !isDirty || isSubmitting || updateMutation.isPending}
+            title={isDemo ? "Salvataggio disabilitato in modalità Demo" : undefined}
             className="gap-1.5 text-xs font-semibold shadow-sm shadow-emerald-500/20"
           >
             {isSubmitting || updateMutation.isPending ? (

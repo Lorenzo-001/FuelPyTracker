@@ -321,21 +321,23 @@ export function BottomBar() {
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mr-1" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setLogoutDialogOpen(true)}
-                  title="Disconnetti account"
-                  className="p-2 rounded-lg text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0 ml-1 border border-border/40"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
+                {!isDemo && !user.is_demo && (
+                  <button
+                    type="button"
+                    onClick={() => setLogoutDialogOpen(true)}
+                    title="Disconnetti account"
+                    className="p-2 rounded-lg text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0 ml-1 border border-border/40"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             ) : isDemo ? (
               <button
                 type="button"
                 onClick={() => {
                   setMoreOpen(false)
-                  navigate("/login")
+                  navigate("/settings")
                   scrollToTop(true)
                 }}
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-left hover:bg-amber-500/15 transition-colors"
@@ -346,7 +348,7 @@ export function BottomBar() {
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-foreground">Modalità Vetrina Demo</div>
-                    <div className="text-[10px] text-muted-foreground">Tocca per accedere al tuo account personale</div>
+                    <div className="text-[10px] text-muted-foreground">Ambiente dimostrativo in sola lettura</div>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />

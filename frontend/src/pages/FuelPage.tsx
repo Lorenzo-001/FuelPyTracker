@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRefuelings, useOcrStatus } from "@/hooks/useRefuelings"
+import { useSystemHealth } from "@/hooks/useSystemHealth"
+import { isWritesDisabled } from "@/lib/demo"
 import { FuelTable } from "@/components/fuel/FuelTable"
 import { FuelCardList } from "@/components/fuel/FuelCardList"
 import { FuelFormModal } from "@/components/fuel/FuelFormModal"
@@ -49,6 +51,8 @@ export default function FuelPage() {
   // Data fetching via React Query: fetch all refuelings once and filter in memory
   const { data: refuelings, isLoading, isError, refetch } = useRefuelings()
   const { data: ocrStatus } = useOcrStatus()
+  const { data: health } = useSystemHealth()
+  const isDemo = isWritesDisabled() || Boolean(health?.demo_mode)
 
   // Handle ?action=new query param (e.g. from FAB or Header)
   useEffect(() => {
@@ -181,7 +185,8 @@ export default function FuelPage() {
           <Button
             variant="outline"
             size="sm"
-            disabled={!ocrStatus?.available}
+            disabled={isDemo || !ocrStatus?.available}
+            title={isDemo ? "Funzionalità non disponibile in modalità Demo" : undefined}
             className="relative group gap-1.5 flex-1 sm:flex-none border-sky-400/60 hover:border-sky-300 bg-gradient-to-r from-sky-500/15 via-cyan-500/10 to-sky-600/15 hover:from-sky-500/25 hover:to-cyan-500/25 text-sky-300 dark:text-sky-200 hover:text-white shadow-[0_0_12px_-2px_rgba(56,189,248,0.35)] hover:shadow-[0_0_18px_0px_rgba(56,189,248,0.55)] transition-all duration-300 font-medium disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none"
             onClick={() => setIsOcrOpen(true)}
           >

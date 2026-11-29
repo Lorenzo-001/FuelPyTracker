@@ -29,10 +29,12 @@ import {
   AlertTriangle,
   FileText,
   Loader2,
+  Lock,
 } from "lucide-react"
 import { format, parseISO } from "date-fns"
 import { it } from "date-fns/locale"
 import { useDeleteRefueling } from "@/hooks/useRefuelings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import type { RefuelingResponse } from "@/types"
 import { toast } from "sonner"
 
@@ -51,6 +53,7 @@ export function FuelInspectorSheet({
 }: FuelInspectorSheetProps) {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const deleteMutation = useDeleteRefueling()
+  const isDemo = isWritesDisabled()
 
   if (!refueling) return null
 
@@ -67,6 +70,7 @@ export function FuelInspectorSheet({
       : null
 
   const handleDelete = async () => {
+    if (showDemoReadOnlyNotice("L'eliminazione dei rifornimenti")) return
     try {
       await deleteMutation.mutateAsync(refueling.id)
       toast.success("Rifornimento eliminato con successo")
@@ -227,27 +231,43 @@ export function FuelInspectorSheet({
           </div>
 
           {/* Sheet Footer Actions */}
-          <SheetFooter className="pt-4 border-t border-border/60 flex-col sm:flex-row gap-2">
-            <Button
-              variant="outline"
-              className="gap-1.5 flex-1"
-              onClick={() => {
-                onOpenChange(false)
-                onEdit(refueling)
-              }}
-            >
-              <Edit3 className="h-4 w-4" />
-              Modifica
-            </Button>
-            <Button
-              variant="destructive"
-              className="gap-1.5 flex-1"
-              onClick={() => setDeleteConfirmOpen(true)}
-            >
-              <Trash2 className="h-4 w-4" />
-              Elimina
-            </Button>
-          </SheetFooter>
+          <div className="space-y-3 pt-4 border-t border-border/60">
+            {isDemo && (
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2 text-xs text-amber-300">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <span>Modalità Demo: Modifiche disabilitate per sicurezza.</span>
+              </div>
+            )}
+            <SheetFooter className="flex-col sm:flex-row gap-2">
+              <Button
+                variant="outline"
+                className="gap-1.5 flex-1"
+                disabled={isDemo}
+                title={isDemo ? "Modifica disabilitata in modalità Demo" : undefined}
+                onClick={() => {
+                  if (showDemoReadOnlyNotice("La modifica dei rifornimenti")) return
+                  onOpenChange(false)
+                  onEdit(refueling)
+                }}
+              >
+                <Edit3 className="h-4 w-4" />
+                Modifica
+              </Button>
+              <Button
+                variant="destructive"
+                className="gap-1.5 flex-1"
+                disabled={isDemo}
+                title={isDemo ? "Eliminazione disabilitata in modalità Demo" : undefined}
+                onClick={() => {
+                  if (showDemoReadOnlyNotice("L'eliminazione dei rifornimenti")) return
+                  setDeleteConfirmOpen(true)
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                Elimina
+              </Button>
+            </SheetFooter>
+          </div>
         </SheetContent>
       </Sheet>
 

@@ -13,6 +13,7 @@ import {
   Fuel,
   Wrench,
   Edit3,
+  Lock,
 } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import { usePreviewImport, useCommitImport, useRevalidateImport } from "@/hooks/useReports"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import { ImportRowEditModal } from "./ImportRowEditModal"
 import type {
   ImportPreviewResponse,
@@ -44,6 +46,7 @@ export function ImportStagingZone() {
   const previewMutation = usePreviewImport()
   const commitMutation = useCommitImport()
   const revalidateMutation = useRevalidateImport()
+  const isDemo = isWritesDisabled()
 
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [editRowIndex, setEditRowIndex] = useState<number | null>(null)
@@ -92,6 +95,7 @@ export function ImportStagingZone() {
   }
 
   const handleFile = async (file: File) => {
+    if (showDemoReadOnlyNotice("L'importazione dati da file")) return
     if (!file.name.endsWith(".xlsx") && !file.name.endsWith(".csv")) {
       toast.error("Formato non supportato. Carica un file .xlsx o .csv")
       return
@@ -141,6 +145,7 @@ export function ImportStagingZone() {
   }
 
   const handleCommit = async () => {
+    if (showDemoReadOnlyNotice("Il salvataggio dei dati importati")) return
     if (!previewData) return
 
     const fuelRows: ImportCommitRowFuel[] = (previewData.fuel_rows || [])
@@ -282,24 +287,39 @@ export function ImportStagingZone() {
       </CardHeader>
 
       <CardContent className="space-y-6 pt-0">
+        {isDemo && (
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 text-xs text-amber-300">
+            <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              <strong>Modalità Demo:</strong> Modifiche disabilitate per sicurezza. Il caricamento e la sovrascrittura del database non sono consentiti nella vetrina dimostrativa.
+            </span>
+          </div>
+        )}
+
         {/* Upload Zone when no preview loaded */}
         {!previewData && (
           <div
-            onDragEnter={handleDrag}
-            onDragLeave={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 ${
-              dragActive
-                ? "border-sky-500 bg-sky-500/10 scale-[0.99]"
-                : "border-border/60 hover:border-sky-500/50 hover:bg-muted/10 bg-muted/5"
+            onDragEnter={isDemo ? undefined : handleDrag}
+            onDragLeave={isDemo ? undefined : handleDrag}
+            onDragOver={isDemo ? undefined : handleDrag}
+            onDrop={isDemo ? undefined : handleDrop}
+            onClick={() => {
+              if (showDemoReadOnlyNotice("L'importazione dati da file")) return
+              fileInputRef.current?.click()
+            }}
+            className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all flex flex-col items-center justify-center gap-3 ${
+              isDemo
+                ? "border-border/40 bg-muted/10 opacity-60 cursor-not-allowed"
+                : dragActive
+                  ? "border-sky-500 bg-sky-500/10 scale-[0.99] cursor-pointer"
+                  : "border-border/60 hover:border-sky-500/50 hover:bg-muted/10 bg-muted/5 cursor-pointer"
             }`}
           >
             <input
               ref={fileInputRef}
               type="file"
               accept=".xlsx,.csv"
+              disabled={isDemo}
               className="hidden"
               onChange={(e) => {
                 if (e.target.files?.[0]) handleFile(e.target.files[0])

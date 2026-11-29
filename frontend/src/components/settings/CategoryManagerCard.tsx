@@ -11,6 +11,7 @@ import {
   useAddReminderCategory,
   useDeleteReminderCategory,
 } from "@/hooks/useSettings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import { toast } from "sonner"
 
 interface CategoryManagerCardProps {
@@ -18,6 +19,7 @@ interface CategoryManagerCardProps {
 }
 
 export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
+  const isDemo = isWritesDisabled()
   // Hook mutazioni manutenzione
   const addMaintMutation = useAddMaintenanceCategory()
   const deleteMaintMutation = useDeleteMaintenanceCategory()
@@ -37,6 +39,7 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
   // Gestione aggiunta manutenzione
   const handleAddMaintenance = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
+    if (showDemoReadOnlyNotice("La gestione delle categorie")) return
     const trimmed = newMaintInput.trim()
     if (!trimmed) return
 
@@ -57,6 +60,7 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
   // Gestione aggiunta promemoria
   const handleAddReminder = (e?: React.FormEvent) => {
     if (e) e.preventDefault()
+    if (showDemoReadOnlyNotice("La gestione delle categorie")) return
     const trimmed = newRemInput.trim()
     if (!trimmed) return
 
@@ -132,10 +136,13 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
                     <span>{cat}</span>
                     <button
                       type="button"
-                      onClick={() => deleteMaintMutation.mutate(cat)}
-                      disabled={deleteMaintMutation.isPending}
-                      className="p-0.5 -mr-1 rounded-full hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-200 transition-colors disabled:opacity-50"
-                      title={`Rimuovi categoria ${cat}`}
+                      onClick={() => {
+                        if (showDemoReadOnlyNotice("L'eliminazione delle categorie")) return
+                        deleteMaintMutation.mutate(cat)
+                      }}
+                      disabled={isDemo || deleteMaintMutation.isPending}
+                      className="p-0.5 -mr-1 rounded-full hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      title={isDemo ? "Eliminazione disabilitata in modalità Demo" : `Rimuovi categoria ${cat}`}
                     >
                       {isDeleting ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -156,13 +163,14 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
               onChange={(e) => setNewMaintInput(e.target.value)}
               placeholder="Es. Filtro Aria, Candele, Cinghia..."
               className="h-9 text-xs"
-              disabled={addMaintMutation.isPending}
+              disabled={isDemo || addMaintMutation.isPending}
             />
             <Button
               type="submit"
               variant="emerald"
               size="sm"
-              disabled={!newMaintInput.trim() || addMaintMutation.isPending}
+              disabled={isDemo || !newMaintInput.trim() || addMaintMutation.isPending}
+              title={isDemo ? "Aggiunta disabilitata in modalità Demo" : undefined}
               className="gap-1.5 text-xs font-semibold shrink-0"
             >
               {addMaintMutation.isPending ? (
@@ -208,10 +216,13 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
                     <span>{cat}</span>
                     <button
                       type="button"
-                      onClick={() => deleteRemMutation.mutate(cat)}
-                      disabled={deleteRemMutation.isPending}
-                      className="p-0.5 -mr-1 rounded-full hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-200 transition-colors disabled:opacity-50"
-                      title={`Rimuovi promemoria ${cat}`}
+                      onClick={() => {
+                        if (showDemoReadOnlyNotice("L'eliminazione delle categorie")) return
+                        deleteRemMutation.mutate(cat)
+                      }}
+                      disabled={isDemo || deleteRemMutation.isPending}
+                      className="p-0.5 -mr-1 rounded-full hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      title={isDemo ? "Eliminazione disabilitata in modalità Demo" : `Rimuovi promemoria ${cat}`}
                     >
                       {isDeleting ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -232,13 +243,14 @@ export function CategoryManagerCard({ settings }: CategoryManagerCardProps) {
               onChange={(e) => setNewRemInput(e.target.value)}
               placeholder="Es. Pressione Gomme, Livello Refrigerante..."
               className="h-9 text-xs"
-              disabled={addRemMutation.isPending}
+              disabled={isDemo || addRemMutation.isPending}
             />
             <Button
               type="submit"
               variant="outline"
               size="sm"
-              disabled={!newRemInput.trim() || addRemMutation.isPending}
+              disabled={isDemo || !newRemInput.trim() || addRemMutation.isPending}
+              title={isDemo ? "Aggiunta disabilitata in modalità Demo" : undefined}
               className="gap-1.5 text-xs font-semibold shrink-0 border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/20 hover:text-cyan-200"
             >
               {addRemMutation.isPending ? (

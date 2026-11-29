@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from src.database.models import Refueling
 from src.database import crud
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.api.schemas.fuel import (
     RefuelingCreate,
     RefuelingUpdate,
@@ -76,6 +76,7 @@ def get_refuelings(
     status_code=status.HTTP_201_CREATED,
     summary="Registra un nuovo rifornimento",
     description="Valida la coerenza cronologica dei chilometri ed effettua la persistenza a database.",
+    dependencies=[Depends(require_write_access)],
 )
 def create_refueling(
     payload: RefuelingCreate,
@@ -137,6 +138,7 @@ def get_refueling(
     "/{record_id}",
     response_model=RefuelingResponse,
     summary="Aggiorna un rifornimento esistente",
+    dependencies=[Depends(require_write_access)],
 )
 def update_refueling(
     record_id: int = Path(..., description="ID del record"),
@@ -173,6 +175,7 @@ def update_refueling(
 @router.delete(
     "/{record_id}",
     summary="Elimina un rifornimento",
+    dependencies=[Depends(require_write_access)],
 )
 def delete_refueling(
     record_id: int = Path(..., description="ID del record"),

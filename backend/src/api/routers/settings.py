@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy.orm import Session
 
 from src.database import crud
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.api.schemas.settings import (
     AppSettingsResponse,
     AppSettingsUpdate,
@@ -37,6 +37,7 @@ def get_user_settings(
     response_model=AppSettingsResponse,
     summary="Aggiorna le impostazioni dell'utente",
     description="Modifica parzialmente o totalmente le soglie di spesa, i limiti di tolleranza e i parametri di sistema.",
+    dependencies=[Depends(require_write_access)],
 )
 def update_user_settings(
     payload: AppSettingsUpdate,
@@ -70,6 +71,7 @@ def update_user_settings(
     "/reminder-categories",
     response_model=AppSettingsResponse,
     summary="Aggiunge una categoria per i promemoria",
+    dependencies=[Depends(require_write_access)],
 )
 def add_reminder_category(
     payload: CategoryOperationRequest,
@@ -109,6 +111,7 @@ def add_reminder_category(
     "/reminder-categories/{category_name}",
     response_model=AppSettingsResponse,
     summary="Rimuove una categoria dai promemoria",
+    dependencies=[Depends(require_write_access)],
 )
 def delete_reminder_category(
     category_name: str = Path(..., description="Nome della categoria da eliminare"),
@@ -147,6 +150,7 @@ def delete_reminder_category(
     "/maintenance-categories",
     response_model=AppSettingsResponse,
     summary="Aggiunge una categoria di manutenzione",
+    dependencies=[Depends(require_write_access)],
 )
 def add_maintenance_category(
     payload: CategoryOperationRequest,
@@ -186,6 +190,7 @@ def add_maintenance_category(
     "/maintenance-categories/{category_name}",
     response_model=AppSettingsResponse,
     summary="Rimuove una categoria di manutenzione",
+    dependencies=[Depends(require_write_access)],
 )
 def delete_maintenance_category(
     category_name: str = Path(..., description="Nome della tipologia da eliminare"),

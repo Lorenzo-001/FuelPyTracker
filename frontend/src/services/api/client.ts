@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-import { isPublicDemoMode } from "@/lib/demo"
+import { isPublicDemoMode, isWritesDisabled } from "@/lib/demo"
 
 const TOKEN_STORAGE_KEY = "fpt_access_token"
 
@@ -88,6 +88,18 @@ class ApiClient {
 
   async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
     const { body, params, headers = {}, ...customConfig } = options
+
+    const method = (customConfig.method || "GET").toUpperCase()
+    if (
+      isWritesDisabled() &&
+      ["POST", "PUT", "DELETE", "PATCH"].includes(method) &&
+      endpoint !== "/fuel/validate"
+    ) {
+      throw new ApiError(
+        "Modalità Demo Vetrina: le operazioni di modifica sono disabilitate per sicurezza.",
+        403
+      )
+    }
 
     const token = authStorage.getToken()
     const defaultHeaders: Record<string, string> = {

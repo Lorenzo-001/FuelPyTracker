@@ -23,6 +23,7 @@ import {
   Gauge,
   Sparkles,
   Camera,
+  Lock,
 } from "lucide-react"
 import {
   useCreateRefueling,
@@ -30,6 +31,7 @@ import {
   useValidateRefueling,
   useOcrStatus,
 } from "@/hooks/useRefuelings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import { ReceiptOcrModal } from "./ReceiptOcrModal"
 import type { RefuelingResponse } from "@/types"
 import { toast } from "sonner"
@@ -72,6 +74,7 @@ function FuelFormContent({
   prefillData?: Partial<RefuelingFormData> | null
 }) {
   const isEditing = !!initialData
+  const isDemo = isWritesDisabled()
   const createMutation = useCreateRefueling()
   const updateMutation = useUpdateRefueling()
   const validateMutation = useValidateRefueling()
@@ -206,6 +209,7 @@ function FuelFormContent({
   }
 
   const onSubmit = async (data: RefuelingFormData) => {
+    if (showDemoReadOnlyNotice("La registrazione o modifica dei rifornimenti")) return
     try {
       if (isEditing && initialData) {
         await updateMutation.mutateAsync({
@@ -281,7 +285,7 @@ function FuelFormContent({
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={!ocrStatus?.available}
+                disabled={isDemo || !ocrStatus?.available}
                 onClick={() => setIsOcrOpen(true)}
                 className="relative group shrink-0 gap-1.5 text-xs font-semibold border-sky-400/60 hover:border-sky-300 bg-gradient-to-r from-sky-500/15 via-cyan-500/10 to-sky-600/15 hover:from-sky-500/25 hover:to-cyan-500/25 text-sky-300 dark:text-sky-200 hover:text-white shadow-[0_0_14px_-2px_rgba(56,189,248,0.35)] hover:shadow-[0_0_20px_0px_rgba(56,189,248,0.55)] transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none"
               >
@@ -495,6 +499,13 @@ function FuelFormContent({
             />
           </div>
 
+          {isDemo && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-300">
+              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>Modalità Demo: Modifiche disabilitate per sicurezza.</span>
+            </div>
+          )}
+
           <DialogFooter className="pt-2 sm:space-x-2">
             <Button
               type="button"
@@ -507,7 +518,8 @@ function FuelFormContent({
             <Button
               type="submit"
               variant="emerald"
-              disabled={isSubmitting || createMutation.isPending || updateMutation.isPending}
+              disabled={isDemo || isSubmitting || createMutation.isPending || updateMutation.isPending}
+              title={isDemo ? "Salvataggio disabilitato in modalità Demo" : undefined}
               className="gap-2"
             >
               {(isSubmitting || createMutation.isPending || updateMutation.isPending) && (

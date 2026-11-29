@@ -19,6 +19,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { useDeleteMaintenance } from "@/hooks/useMaintenance"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import type { MaintenanceResponse } from "@/types"
 import { toast } from "sonner"
 
@@ -41,6 +42,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
 export function MaintenanceTimeline({ records, onEdit }: MaintenanceTimelineProps) {
   const [deleteTarget, setDeleteTarget] = useState<MaintenanceResponse | null>(null)
   const deleteMutation = useDeleteMaintenance()
+  const isDemo = isWritesDisabled()
 
   if (records.length === 0) {
     return (
@@ -58,6 +60,7 @@ export function MaintenanceTimeline({ records, onEdit }: MaintenanceTimelineProp
 
   const handleDelete = async () => {
     if (!deleteTarget) return
+    if (showDemoReadOnlyNotice("L'eliminazione degli interventi di manutenzione")) return
     try {
       await deleteMutation.mutateAsync(deleteTarget.id)
       toast.success("Intervento eliminato con successo")
@@ -111,18 +114,26 @@ export function MaintenanceTimeline({ records, onEdit }: MaintenanceTimelineProp
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                        onClick={() => onEdit(r)}
-                        title="Modifica intervento"
+                        disabled={isDemo}
+                        className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground disabled:opacity-40"
+                        onClick={() => {
+                          if (showDemoReadOnlyNotice("La modifica degli interventi")) return
+                          onEdit(r)
+                        }}
+                        title={isDemo ? "Modifica disabilitata in modalità Demo" : "Modifica intervento"}
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 text-muted-foreground hover:text-rose-400"
-                        onClick={() => setDeleteTarget(r)}
-                        title="Elimina intervento"
+                        disabled={isDemo}
+                        className="h-8 w-8 p-0 text-muted-foreground hover:text-rose-400 disabled:opacity-40"
+                        onClick={() => {
+                          if (showDemoReadOnlyNotice("L'eliminazione degli interventi")) return
+                          setDeleteTarget(r)
+                        }}
+                        title={isDemo ? "Eliminazione disabilitata in modalità Demo" : "Elimina intervento"}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>

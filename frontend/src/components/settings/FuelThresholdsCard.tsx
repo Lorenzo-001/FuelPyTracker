@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { AppSettingsResponse } from "@/types/settings"
 import { useUpdateSettings } from "@/hooks/useSettings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 
 const thresholdsSchema = z.object({
   price_fluctuation_cents: z
@@ -45,6 +46,7 @@ interface FuelThresholdsCardProps {
 
 export function FuelThresholdsCard({ settings }: FuelThresholdsCardProps) {
   const updateMutation = useUpdateSettings()
+  const isDemo = isWritesDisabled()
 
   const {
     register,
@@ -78,6 +80,7 @@ export function FuelThresholdsCard({ settings }: FuelThresholdsCardProps) {
   }, [settings, reset])
 
   const onSubmit = (data: ThresholdsFormData) => {
+    if (showDemoReadOnlyNotice("La modifica delle soglie operative")) return
     updateMutation.mutate(data)
   }
 
@@ -335,7 +338,8 @@ export function FuelThresholdsCard({ settings }: FuelThresholdsCardProps) {
             type="submit"
             variant="emerald"
             size="sm"
-            disabled={!isDirty || updateMutation.isPending}
+            disabled={isDemo || !isDirty || updateMutation.isPending}
+            title={isDemo ? "Salvataggio disabilitato in modalità Demo" : undefined}
             className="gap-2 font-semibold shadow-sm"
           >
             {updateMutation.isPending ? (

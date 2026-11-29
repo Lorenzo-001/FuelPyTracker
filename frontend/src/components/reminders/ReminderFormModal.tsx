@@ -14,10 +14,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { CalendarClock, Gauge, Clock, Loader2, Sparkles } from "lucide-react"
+import { CalendarClock, Gauge, Clock, Loader2, Sparkles, Lock } from "lucide-react"
 import { useCreateReminder, useUpdateReminder } from "@/hooks/useReminders"
 import { useRefuelings } from "@/hooks/useRefuelings"
 import { useSettings } from "@/hooks/useSettings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import type { ReminderResponse } from "@/types"
 import { toast } from "sonner"
 
@@ -120,6 +121,7 @@ export function ReminderFormModal({
   initialData,
 }: ReminderFormModalProps) {
   const isEditing = !!initialData
+  const isDemo = isWritesDisabled()
   const createMutation = useCreateReminder()
   const updateMutation = useUpdateReminder()
   const { data: settings } = useSettings()
@@ -206,6 +208,7 @@ export function ReminderFormModal({
   }
 
   const onSubmit = async (data: ReminderFormData) => {
+    if (showDemoReadOnlyNotice("La creazione o modifica dei promemoria")) return
     try {
       if (isEditing && initialData) {
         await updateMutation.mutateAsync({
@@ -443,6 +446,13 @@ export function ReminderFormModal({
             />
           </div>
 
+          {isDemo && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-300">
+              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>Modalità Demo: Modifiche disabilitate per sicurezza.</span>
+            </div>
+          )}
+
           <DialogFooter className="pt-2 sm:space-x-2">
             <Button
               type="button"
@@ -455,7 +465,8 @@ export function ReminderFormModal({
             <Button
               type="submit"
               variant="emerald"
-              disabled={isSubmitting || createMutation.isPending || updateMutation.isPending}
+              disabled={isDemo || isSubmitting || createMutation.isPending || updateMutation.isPending}
+              title={isDemo ? "Salvataggio disabilitato in modalità Demo" : undefined}
               className="gap-2"
             >
               {(isSubmitting || createMutation.isPending || updateMutation.isPending) && (

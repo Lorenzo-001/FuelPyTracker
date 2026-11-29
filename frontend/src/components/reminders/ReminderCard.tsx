@@ -22,6 +22,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog"
 import { useCompleteReminder, useDeleteReminder } from "@/hooks/useReminders"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import type { ReminderResponse } from "@/types"
 import { toast } from "sonner"
 
@@ -43,11 +44,13 @@ export function ReminderCard({ reminder, onEdit }: ReminderCardProps) {
 
   const completeMutation = useCompleteReminder()
   const deleteMutation = useDeleteReminder()
+  const isDemo = isWritesDisabled()
 
   const pct = Math.min(100, Math.max(0, Math.round(reminder.progress * 100)))
   const isUrgent = reminder.progress >= 0.7 && !reminder.is_overdue
 
   const handleOpenCompleteDialog = () => {
+    if (showDemoReadOnlyNotice("Il completamento dei controlli periodici")) return
     setExecKm(reminder.target_km ?? reminder.last_km_check ?? "")
     setExecDate(new Date().toISOString().split("T")[0])
     setExecNotes("")
@@ -55,6 +58,7 @@ export function ReminderCard({ reminder, onEdit }: ReminderCardProps) {
   }
 
   const handleConfirmComplete = async () => {
+    if (showDemoReadOnlyNotice("Il completamento dei controlli periodici")) return
     if (reminder.frequency_km && (!execKm || Number(execKm) <= 0)) {
       toast.error("Inserisci un chilometraggio valido")
       return
@@ -77,6 +81,7 @@ export function ReminderCard({ reminder, onEdit }: ReminderCardProps) {
   }
 
   const handleDelete = async () => {
+    if (showDemoReadOnlyNotice("L'eliminazione dei promemoria")) return
     try {
       await deleteMutation.mutateAsync(reminder.id)
       toast.success("Promemoria eliminato")
@@ -133,18 +138,26 @@ export function ReminderCard({ reminder, onEdit }: ReminderCardProps) {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                onClick={() => onEdit(reminder)}
-                title="Modifica"
+                disabled={isDemo}
+                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-40"
+                onClick={() => {
+                  if (showDemoReadOnlyNotice("La modifica dei promemoria")) return
+                  onEdit(reminder)
+                }}
+                title={isDemo ? "Modifica disabilitata in modalità Demo" : "Modifica"}
               >
                 <Edit3 className="h-3.5 w-3.5" />
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-rose-400"
-                onClick={() => setDeleteDialogOpen(true)}
-                title="Elimina"
+                disabled={isDemo}
+                className="h-7 w-7 p-0 text-muted-foreground hover:text-rose-400 disabled:opacity-40"
+                onClick={() => {
+                  if (showDemoReadOnlyNotice("L'eliminazione dei promemoria")) return
+                  setDeleteDialogOpen(true)
+                }}
+                title={isDemo ? "Eliminazione disabilitata in modalità Demo" : "Elimina"}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -222,7 +235,8 @@ export function ReminderCard({ reminder, onEdit }: ReminderCardProps) {
             size="sm"
             className="w-full gap-2 font-semibold text-xs h-9 border-border/80 hover:border-emerald-500/50"
             onClick={handleOpenCompleteDialog}
-            disabled={completeMutation.isPending}
+            disabled={isDemo || completeMutation.isPending}
+            title={isDemo ? "Operazione disabilitata in modalità Demo" : undefined}
           >
             {completeMutation.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

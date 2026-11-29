@@ -7,7 +7,7 @@ from unittest.mock import patch, MagicMock
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.database.url import resolve_database_url
 
 
@@ -95,3 +95,18 @@ def test_resolve_database_url_sqlite():
         url = resolve_database_url()
         assert url.startswith("sqlite:///")
         assert "local.db" in url
+
+
+def test_require_write_access_blocks_in_demo_mode():
+    """Verifica che require_write_access sollevi 403 Forbidden quando DEMO_MODE è attivo."""
+    with patch("src.api.deps.DEMO_MODE", True):
+        with pytest.raises(HTTPException) as exc_info:
+            require_write_access()
+        assert exc_info.value.status_code == 403
+
+
+def test_require_write_access_allows_in_normal_mode():
+    """Verifica che require_write_access consenta le scritture fuori dalla modalità Demo Vetrina."""
+    with patch("src.api.deps.DEMO_MODE", False), \
+         patch("src.api.deps.writes_disabled", return_value=False):
+        assert require_write_access() is None

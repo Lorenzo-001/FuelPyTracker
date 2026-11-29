@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from src.database.models import Reminder, ReminderHistory
 from src.database import crud
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.api.schemas.reminders import (
     ReminderCreate,
     ReminderUpdate,
@@ -151,6 +151,7 @@ def get_reminders(
     response_model=ReminderResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crea un nuovo promemoria",
+    dependencies=[Depends(require_write_access)],
 )
 def create_reminder(
     payload: ReminderCreate,
@@ -209,6 +210,7 @@ def get_reminder(
     "/{record_id}",
     response_model=ReminderResponse,
     summary="Modifica parametri promemoria",
+    dependencies=[Depends(require_write_access)],
 )
 def update_reminder(
     record_id: int = Path(..., description="ID del promemoria"),
@@ -246,6 +248,7 @@ def update_reminder(
 @router.delete(
     "/{record_id}",
     summary="Elimina un promemoria",
+    dependencies=[Depends(require_write_access)],
 )
 def delete_reminder(
     record_id: int = Path(..., description="ID del promemoria"),
@@ -263,6 +266,7 @@ def delete_reminder(
     response_model=ReminderResponse,
     summary="Registra completamento routine ('Mark as Done')",
     description="Registra l'avvenuto controllo nello storico (ReminderHistory) e resetta il conteggio per il prossimo ciclo.",
+    dependencies=[Depends(require_write_access)],
 )
 def complete_reminder(
     record_id: int = Path(..., description="ID del promemoria"),

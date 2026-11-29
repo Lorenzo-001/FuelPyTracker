@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from src.database.models import Maintenance
 from src.database import crud
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.api.schemas.maintenance import (
     MaintenanceCreate,
     MaintenanceUpdate,
@@ -51,6 +51,7 @@ def get_maintenances(
     response_model=MaintenanceResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Registra un nuovo intervento di manutenzione",
+    dependencies=[Depends(require_write_access)],
 )
 def create_maintenance(
     payload: MaintenanceCreate,
@@ -174,6 +175,7 @@ def get_maintenance(
     "/{record_id}",
     response_model=MaintenanceResponse,
     summary="Aggiorna un intervento di manutenzione",
+    dependencies=[Depends(require_write_access)],
 )
 def update_maintenance(
     record_id: int = Path(..., description="ID del record"),
@@ -196,6 +198,7 @@ def update_maintenance(
 @router.delete(
     "/{record_id}",
     summary="Elimina un intervento di manutenzione",
+    dependencies=[Depends(require_write_access)],
 )
 def delete_maintenance(
     record_id: int = Path(..., description="ID del record"),

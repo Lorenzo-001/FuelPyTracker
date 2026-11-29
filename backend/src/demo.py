@@ -46,8 +46,14 @@ def is_demo_mode() -> bool:
 
 
 def writes_disabled() -> bool:
-    """True solo in demo pubblica cloud: locale SQLite resta scrivibile."""
-    return is_demo_mode() and not is_local_sqlite()
+    """
+    True quando DEMO_MODE è esplicitamente attivo (ambiente Vetrina Demo in sola lettura).
+    In sviluppo locale o test con solo LOCAL_SQLITE=True (e DEMO_MODE=False o assente),
+    le scritture restano abilitate.
+    """
+    if "DEMO_MODE" in os.environ:
+        return os.environ["DEMO_MODE"].strip().lower() in ("1", "true", "yes")
+    return False
 
 
 def _get_demo_credential(env_key: str) -> str | None:

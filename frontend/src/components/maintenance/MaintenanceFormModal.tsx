@@ -25,9 +25,11 @@ import {
   FileText,
   SlidersHorizontal,
   X,
+  Lock,
 } from "lucide-react"
 import { useCreateMaintenance, useUpdateMaintenance } from "@/hooks/useMaintenance"
 import { useSettings } from "@/hooks/useSettings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 import type { MaintenanceResponse } from "@/types"
 import { toast } from "sonner"
 
@@ -81,6 +83,7 @@ function MaintenanceFormContent({
   initialData?: MaintenanceResponse | null
 }) {
   const isEditing = !!initialData
+  const isDemo = isWritesDisabled()
   const createMutation = useCreateMaintenance()
   const updateMutation = useUpdateMaintenance()
   const { data: settings } = useSettings()
@@ -183,6 +186,7 @@ function MaintenanceFormContent({
   }
 
   const onSubmit = async (data: MaintenanceFormData) => {
+    if (showDemoReadOnlyNotice("La registrazione o modifica delle manutenzioni")) return
     try {
       const finalExpenseType =
         selectedPreset === "Altro"
@@ -450,6 +454,13 @@ function MaintenanceFormContent({
             )}
           </div>
 
+          {isDemo && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2.5 text-xs text-amber-300">
+              <Lock className="h-4 w-4 shrink-0 text-amber-400" />
+              <span>Modalità Demo: Modifiche disabilitate per sicurezza.</span>
+            </div>
+          )}
+
           <DialogFooter className="pt-2 sm:space-x-2">
             <Button
               type="button"
@@ -462,7 +473,8 @@ function MaintenanceFormContent({
             <Button
               type="submit"
               variant="emerald"
-              disabled={isSubmitting || createMutation.isPending || updateMutation.isPending}
+              disabled={isDemo || isSubmitting || createMutation.isPending || updateMutation.isPending}
+              title={isDemo ? "Salvataggio disabilitato in modalità Demo" : undefined}
               className="gap-2"
             >
               {(isSubmitting || createMutation.isPending || updateMutation.isPending) && (

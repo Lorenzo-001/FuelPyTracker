@@ -15,11 +15,23 @@ from sqlalchemy.orm import Session
 
 from src.database.core import SessionLocal
 from src.database.url import is_local_sqlite
-from src.demo import is_demo_mode
+from src.demo import is_demo_mode, writes_disabled
 from src.api.config import DEMO_MODE, DEMO_USER_ID, SUPABASE_JWT_SECRET
 from src.services.auth import auth_service
 
 logger = logging.getLogger(__name__)
+
+
+def require_write_access() -> None:
+    """
+    Impedisce qualsiasi operazione di scrittura o modifica (POST/PUT/DELETE)
+    quando l'applicazione è configurata in modalità Demo Vetrina (sola lettura).
+    """
+    if DEMO_MODE or writes_disabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Modalità Demo Vetrina: le operazioni di modifica sono disabilitate per sicurezza.",
+        )
 
 
 def get_db() -> Generator[Session, None, None]:

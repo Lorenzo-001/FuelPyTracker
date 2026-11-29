@@ -62,8 +62,13 @@ class TestIsDemoMode:
 
 class TestWritesDisabled:
 
-    def test_false_when_local_sqlite_and_demo(self):
+    def test_true_when_explicit_demo_mode_even_with_local_sqlite(self):
         with patch.dict(os.environ, {"LOCAL_SQLITE": "True", "DEMO_MODE": "True"}):
+            from src.demo import writes_disabled
+            assert writes_disabled() is True
+
+    def test_false_when_local_sqlite_and_demo_mode_false(self):
+        with patch.dict(os.environ, {"LOCAL_SQLITE": "True", "DEMO_MODE": "False"}):
             from src.demo import writes_disabled
             assert writes_disabled() is False
 

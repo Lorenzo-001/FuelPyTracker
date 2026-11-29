@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 import pandas as pd
 from src.database import crud
-from src.api.deps import get_db, get_current_user_id
+from src.api.deps import get_db, get_current_user_id, require_write_access
 from src.api.schemas.reports import (
     ExportStatsResponse,
     PDFReportRequest,
@@ -139,6 +139,7 @@ def generate_pdf_booklet(
     response_model=ImportPreviewResponse,
     summary="Anteprima e staging del file di importazione (CSV / Excel)",
     description="Analizza il file caricato, rileva i fogli e valida ciascuna riga segnalando nuovi inserimenti, modifiche, warning ed errori.",
+    dependencies=[Depends(require_write_access)],
 )
 async def preview_import_file(
     file: UploadFile = File(..., description="File Excel (.xlsx) o CSV (.csv)"),
@@ -216,6 +217,7 @@ async def preview_import_file(
     response_model=ImportPreviewResponse,
     summary="Ri-validazione asincrona righe staging modificate",
     description="Rivaluta logicamente le righe corrette dall'utente (confrontandole con il DB esistente) e aggiorna stati e log.",
+    dependencies=[Depends(require_write_access)],
 )
 def revalidate_imported_rows(
     payload: ImportRevalidateRequest,
@@ -272,6 +274,7 @@ def revalidate_imported_rows(
     response_model=ImportCommitResponse,
     summary="Salvataggio transazionale delle righe importate",
     description="Persiste a database le righe confermate dall'utente gestendo nuovi inserimenti e aggiornamenti.",
+    dependencies=[Depends(require_write_access)],
 )
 def commit_imported_rows(
     payload: ImportCommitRequest,

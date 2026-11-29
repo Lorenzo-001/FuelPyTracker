@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge"
 import type { AppSettingsResponse } from "@/types/settings"
 import { useUpdateSettings } from "@/hooks/useSettings"
+import { isWritesDisabled, showDemoReadOnlyNotice } from "@/lib/demo"
 
 interface OcrPreferencesCardProps {
   settings: AppSettingsResponse
@@ -10,14 +11,17 @@ interface OcrPreferencesCardProps {
 
 export function OcrPreferencesCard({ settings }: OcrPreferencesCardProps) {
   const updateMutation = useUpdateSettings()
+  const isDemo = isWritesDisabled()
 
   const handleToggleStation = () => {
+    if (showDemoReadOnlyNotice("La modifica delle preferenze OCR")) return
     updateMutation.mutate({
       ocr_add_station_to_notes: !settings.ocr_add_station_to_notes,
     })
   }
 
   const handleToggleLiters = () => {
+    if (showDemoReadOnlyNotice("La modifica delle preferenze OCR")) return
     updateMutation.mutate({
       ocr_add_liters_to_notes: !settings.ocr_add_liters_to_notes,
     })
@@ -64,8 +68,9 @@ export function OcrPreferencesCard({ settings }: OcrPreferencesCardProps) {
             role="switch"
             aria-checked={settings.ocr_add_station_to_notes}
             onClick={handleToggleStation}
-            disabled={updateMutation.isPending}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 ${
+            disabled={isDemo || updateMutation.isPending}
+            title={isDemo ? "Modifica disabilitata in modalità Demo" : undefined}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed ${
               settings.ocr_add_station_to_notes ? "bg-emerald-500" : "bg-muted"
             }`}
           >
@@ -99,8 +104,9 @@ export function OcrPreferencesCard({ settings }: OcrPreferencesCardProps) {
             role="switch"
             aria-checked={settings.ocr_add_liters_to_notes}
             onClick={handleToggleLiters}
-            disabled={updateMutation.isPending}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 ${
+            disabled={isDemo || updateMutation.isPending}
+            title={isDemo ? "Modifica disabilitata in modalità Demo" : undefined}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed ${
               settings.ocr_add_liters_to_notes ? "bg-emerald-500" : "bg-muted"
             }`}
           >
